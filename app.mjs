@@ -43,6 +43,10 @@ let myOnlineName = readSavedName();
 const localNames = [myOnlineName, "", "", ""];
 let roomNames = {};
 let roomMetaInfo = null;
+let lobbySession = null;
+let retryTimer;
+let retryCount = 0;
+let retryPending = false;
 let peerRtt = {};
 let pingInterval = null;
 
@@ -481,7 +485,7 @@ $("lang").onchange = () => {
   } catch {}
   const p = new URLSearchParams(location.hash.slice(1));
   p.set("lang", lang);
-  history.replaceState(null, "", "#" + p);
+  history.replaceState(history.state, "", "#" + p);
   translatePage();
 };
 
@@ -530,7 +534,18 @@ function startPingLoop() {
   sendPing();
   pingInterval = setInterval(sendPing, 3500);
 }
+function saveLobby(session) {
+  lobbySession = session;
+  try {
+    history.replaceState({ ...history.state, quizLobby: session }, "");
+  } catch {}
+}
+
 function leave(reason = "") {
+  clearTimeout(retryTimer);
+  retryPending = false;
+  retryCount = 0;
+  saveLobby(null);
   stopCelebration();
   stopPingLoop();
   stopMic(true);
@@ -642,15 +657,49 @@ $("lobbyName").oninput = () => {
   }
 };
 
-async function roomOpen(host, code) {
+function resumeLobby() {
+  if (document.hidden || !retryPending || !lobbySession) return;
+  clearTimeout(retryTimer);
+  retryPending = false;
+  roomOpen(lobbySession.host, lobbySession.code, true);
+}
+
+async function roomOpen(host, code, retry = false) {
   player.unlock();
   sfx.unlock();
-  if (host && !valid(true)) return;
+  if (host && !retry && !valid(true)) return;
+  if (!retry) {
+    retryCount = 0;
+    const hint = new URLSearchParams(location.search);
+    const transport = !host && hint.get("room") === code ? hint.get("via") : null;
+    saveLobby({ host, code, config: { ...config }, transport, established: false, saved: Date.now() });
+  }
   show("lobby");
   $("joinForm").hidden = true;
   message("connecting");
   roomAbort?.abort();
   const ctrl = (roomAbort = new AbortController());
+  room = null;
+  connected = [];
+  function failed(reason) {
+    if (ctrl.signal.aborted) return;
+    if (!lobbySession || state || reason === "full" ||
+        (host && !lobbySession.established) || (!document.hidden && retryCount >= 30)) {
+      leave(reason === "collision" ? "network" : reason);
+      return;
+    }
+    ctrl.abort();
+    room = null;
+    connected = [];
+    stopPingLoop();
+    lobbyInfo();
+    message("reconnectLobby");
+    retryPending = true;
+    if (!document.hidden) {
+      retryCount++;
+      retryTimer = setTimeout(resumeLobby, Math.min(4000, retryCount * 750));
+    }
+  }
   roomNames = host ? { 0: cleanName(myOnlineName, 0) } : {};
   roomMetaInfo = host
     ? {
@@ -665,6 +714,7 @@ async function roomOpen(host, code) {
     const r = await connectRoom({
       host,
       code,
+      transport: lobbySession.transport,
       limit: config.players,
       signal: ctrl.signal,
       locked: () => !!state,
@@ -683,15 +733,15 @@ async function roomOpen(host, code) {
         }
         lobbyInfo();
       },
-      onFailure: (why) => {
-        if (!ctrl.signal.aborted) leave(why === "collision" ? "network" : why);
-      },
+      onFailure: failed,
     });
     if (ctrl.signal.aborted) {
       r.close();
       return;
     }
     room = r;
+    retryCount = 0;
+    saveLobby({ ...lobbySession, established: true, transport: r.transport, saved: Date.now() });
     if (host) {
       roomNames[0] = cleanName(myOnlineName, 0);
       broadcastLobby();
@@ -703,15 +753,7 @@ async function roomOpen(host, code) {
     lobbyInfo();
     message("");
   } catch (e) {
-    if (!ctrl.signal.aborted) {
-      leave(
-        e.message === "full"
-          ? "full"
-          : e.message === "left"
-            ? "left"
-            : "network",
-      );
-    }
+    failed(e.message === "full" ? "full" : "network");
   }
 }
 
@@ -739,6 +781,7 @@ $("joinForm").onsubmit = (e) => {
 $("copy").onclick = async () => {
   const url = new URL(location.href);
   url.searchParams.set("room", room.code);
+  url.searchParams.set("via", room.transport);
   try {
     await navigator.clipboard.writeText(url.href);
     message("copied");
@@ -797,6 +840,7 @@ function broadcast() {
 }
 
 function applyState(s) {
+  if (lobbySession) saveLobby(null);
   const prevNumber = state?.number;
   const prevPhase = state?.phase;
   const prevLastSig = state?.last
@@ -2263,6 +2307,7 @@ function render() {
 
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
+    if (lobbySession) saveLobby({ ...lobbySession, saved: Date.now() });
     stopSound();
     player.invalidateUnlock();
     if (room && state?.phase === "listen" && !armed) {
@@ -2271,18 +2316,36 @@ document.addEventListener("visibilitychange", () => {
       else room.send({ type: "playBlocked", n: state.number });
     }
     if (state) render();
+  } else if (lobbySession) {
+    resumeLobby();
+    room?.checkConnection?.();
   }
 });
-window.addEventListener("pagehide", () => {
+window.addEventListener("pagehide", (event) => {
   stopCelebration();
   stopPingLoop();
   stopMic(true);
   stopSound();
-  room?.close();
+  if (!(event.persisted && lobbySession)) room?.close();
+});
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted && lobbySession) {
+    resumeLobby();
+    room?.checkConnection?.();
+    startPingLoop();
+  }
 });
 translatePage();
 const invite = new URLSearchParams(location.search).get("room");
-if (/^[A-Z2-9]{6}$/.test(invite || "")) {
+const savedLobby = history.state?.quizLobby;
+if (savedLobby && Date.now() - savedLobby.saved < 30 * 60_000 &&
+    /^[A-Z2-9]{6}$/.test(savedLobby.code)) {
+  Object.assign(config, savedLobby.config);
+  lobbySession = savedLobby;
+  show("lobby");
+  retryPending = true;
+  resumeLobby();
+} else if (/^[A-Z2-9]{6}$/.test(invite || "")) {
   $("code").value = invite;
   joinForm();
 }

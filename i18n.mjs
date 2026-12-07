@@ -92,6 +92,8 @@ const rows = {
   leave: "離開|离开|Leave|退出|나가기|ออก|Keluar",
   confirm:
     "離開這場比賽？|离开这场比赛？|Leave this match?|この対戦を終了しますか？|경기를 나갈까요?|ออกจากเกมนี้ไหม|Keluar dari pertandingan?",
+  reconnectLobby:
+    "正在使用原邀請碼連接房間，請稍候。|正在使用原邀请码连接房间，请稍候。|Waiting to connect with the same invite code…|同じ招待コードで部屋に接続しています。|같은 초대 코드로 방에 연결하고 있습니다.|กำลังเชื่อมต่อห้องด้วยรหัสเชิญเดิม|Menghubungkan ke ruang dengan kode undangan yang sama…",
   connecting:
     "正在連線…|正在连接…|Connecting…|接続中…|연결 중…|กำลังเชื่อมต่อ…|Menghubungkan…",
   network:

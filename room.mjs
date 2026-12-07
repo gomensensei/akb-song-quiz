@@ -49,8 +49,8 @@ function connectRelayRoom(
     let settled = false;
     let wsConnected = false;
     let seat = host ? 0 : null;
-    let retries = 0;
     let pingTimer = null;
+    let probeTimer;
     const timers = new Set();
 
     function later(f, ms) {
@@ -66,6 +66,7 @@ function connectRelayRoom(
       if (closed) return;
       closed = true;
       clearInterval(pingTimer);
+      clearTimeout(probeTimer);
       for (const t of timers) clearTimeout(t);
       try {
         ws?.close(1000);
@@ -97,6 +98,15 @@ function connectRelayRoom(
     const room = {
       code,
       host,
+      transport: "relay",
+      checkConnection() {
+        clearTimeout(probeTimer);
+        if (ws?.readyState !== WebSocket.OPEN) return fail("left");
+        probeTimer = setTimeout(() => {
+          if (!document.hidden) fail("left");
+        }, 5000);
+        sendRaw({ __ping: 1 });
+      },
       get seat() {
         return seat;
       },
@@ -145,22 +155,11 @@ function connectRelayRoom(
         } catch {
           return;
         }
-        if (!m || typeof m !== "object" || m.__pong) return;
+        if (!m || typeof m !== "object") return;
+        clearTimeout(probeTimer);
+        if (m.__pong) return;
 
         if (m.type === "__error") {
-          if (
-            !host &&
-            seat === null &&
-            m.reason === "unavailable" &&
-            retries < 3
-          ) {
-            retries++;
-            try {
-              sock.close();
-            } catch {}
-            later(openSocket, 1500);
-            return;
-          }
           fail(m.reason === "collision" ? "collision" : "network");
           return;
         }
@@ -232,12 +231,13 @@ function connectRelayRoom(
 
 export async function connectRoom(opts) {
   const relayBase = resolveRelayUrl();
-  if (relayBase) {
+  if (relayBase && opts.transport !== "peer") {
     try {
       return await connectRelayRoom(relayBase, opts);
     } catch (err) {
       if (
         opts.signal.aborted ||
+        opts.transport === "relay" ||
         err.fromRelay ||
         err.message === "full" ||
         err.message === "collision"
@@ -270,6 +270,7 @@ async function connectPeerRoom({
   const links = new Map();
   let closed = false,
     opened = false,
+    joined = false,
     seat = host ? 0 : null,
     guestRetries = 0;
   const timers = new Set();
@@ -309,7 +310,7 @@ async function connectPeerRoom({
       if (closed) return;
       close();
       reject(Error(reason));
-      onFailure(reason);
+      if (joined) onFailure(reason);
     }
     function sendTo(id, msg) {
       const c = links.get(id);
@@ -322,6 +323,7 @@ async function connectPeerRoom({
     const room = {
       code,
       host,
+      transport: "peer",
       get seat() {
         return seat;
       },
@@ -362,6 +364,7 @@ async function connectPeerRoom({
         if (m.type === "full") return fail("full");
         if (m.type === "seat" && seat === null) {
           seat = m.id;
+          joined = true;
           clearTimeout(timeout);
           resolve(room);
           return;
@@ -411,6 +414,7 @@ async function connectPeerRoom({
       if (opened) return;
       opened = true;
       if (host) {
+        joined = true;
         clearTimeout(timeout);
         resolve(room);
         onSeats([0]);
