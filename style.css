@@ -489,9 +489,37 @@ footer,
   gap: 4px;
   padding-top: 6px;
 }
-#custom input {
-  width: 100%;
+#custom .stepper {
+  display: grid;
+  grid-template-columns: 1fr 2.8rem;
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 2px 4px;
+  padding: 6px;
+  border: 1px solid var(--ink);
+  border-radius: 10px;
+  background: var(--paper);
 }
+.stepper b { grid-area: 1 / 1; font-size: .82rem; }
+.stepper output { grid-area: 2 / 1; font-size: 1.3rem; font-weight: bold; }
+.stepper button { min-height: 44px; padding: 0; touch-action: manipulation; }
+.stepper button:first-of-type { grid-area: 2 / 2; }
+.stepper button:last-of-type { grid-area: 1 / 2; }
+#stageChoices { margin: 14px 0; border: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#stageChoices legend { padding: 4px 0; font-weight: bold; }
+#stageChoices label { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 5px; background: var(--paper); border-radius: 6px; }
+#stageChoices input { width: 20px; height: 20px; accent-color: var(--ink); flex-shrink: 0; }
+#countdown { position: fixed; inset: 0; z-index: 65; pointer-events: none; display: grid; place-items: center; }
+#countdown span { font: italic 900 clamp(3.5rem,16vw,8rem)/1 system-ui; color: var(--gold); background: var(--ink); padding: .18em .36em; border-radius: .2em; box-shadow: .07em .07em var(--pink); animation: quiz-cue .24s ease-out; }
+@keyframes quiz-cue { from { opacity: .2; transform: scale(.75); } to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { #countdown span { animation: none; } }
+#resultActions { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin: 1rem 0; }
+#resultActions p { width: 100%; text-align: center; }
+#savedResults { margin-top: 12px; }
+.result-sheet { width: min(92vw, 480px); max-height: 88dvh; overflow: auto; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper); color: var(--ink); }
+.result-sheet::backdrop { background: #11152cbb; }
+.result-sheet img { width: 100%; display: block; margin-bottom: 1em; user-select: auto; -webkit-touch-callout: default; }
+.result-sheet button { margin: .2rem; }
 details {
   margin-top: 16px;
   border-top: 1px dotted var(--ink);

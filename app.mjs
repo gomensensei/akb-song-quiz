@@ -9,6 +9,7 @@ import {
   KICKOFF_2027_URL,
   filterByCategory,
 } from "./categories.mjs";
+import { resultActions, openSavedResults } from "./results.mjs";
 import { createGame, sections } from "./engine.mjs";
 import { createCluePlayer, getItunesMeta } from "./sound.mjs";
 import { languages, locale, translate } from "./i18n.mjs";
@@ -55,12 +56,14 @@ const config = {
   category: "all",
   answerMode: "input",
   players: 2,
-  counts: { intro: 5, outro: 5, trio: 5 },
+  enabled: sections.slice(0, 3),
+  counts: { intro: 5, outro: 5, trio: 5, middle: 5 },
 };
 if (new URLSearchParams(location.search).get("trial") === "1") {
   config.mode = "free";
   config.players = 1;
-  config.counts = { intro: 1, outro: 1, trio: 0 };
+  config.enabled = ["intro", "outro"];
+  config.counts = { intro: 1, outro: 1, trio: 0, middle: 0 };
 }
 
 const localSources = new Map();
@@ -168,7 +171,8 @@ function readLang() {
 lang =
   locale(hash.get("lang")) ||
   locale(readLang()) ||
-  navigator.languages.map(locale).find(Boolean) ||
+  (navigator.languages || []).map(locale).find(Boolean) ||
+  locale(navigator.language) ||
   "ja";
 const t = (k, n) => translate(lang, k, n);
 
@@ -228,7 +232,7 @@ function updateBodyMode() {
 function show(s) {
   screen = s;
   for (const id of ["setup", "lobby", "match"]) $(id).hidden = id !== s;
-  if (s !== "match") stopCelebration();
+  if (s !== "match") { stopCelebration(); $("resultActions").replaceChildren(); $("resultActions").hidden = true; }
   updateBodyMode();
   window.scrollTo(0, 0);
 }
@@ -302,7 +306,8 @@ function pools(cat = config.category, forOnline = Boolean(room)) {
   const trioIds = subset
     .filter((s) => localSources.has(s.id) || Boolean(s.apple))
     .map((s) => s.id);
-  return { intro: mainIds, outro: mainIds, trio: trioIds };
+  const middle = subset.filter(s => localSources.has(s.id) || s.video).map(s => s.id);
+  return { intro: mainIds, outro: mainIds, trio: trioIds, middle };
 }
 
 function choicePoolFor(cat = config.category) {
@@ -360,24 +365,41 @@ function setup() {
   $("custom").hidden = config.mode !== "free";
   $("countHint").hidden = config.mode !== "free";
   $("custom").replaceChildren(
-    ...sections.map((key) => {
-      const label = make("label", t(key)),
-        input = make("input");
-      input.type = "number";
-      input.min = 0;
-      input.max = 99;
-      input.value = config.counts[key];
-      input.oninput = () => {
-        config.counts[key] = Math.max(
-          0,
-          Math.min(99, Math.trunc(Number(input.value) || 0)),
-        );
+    ...sections.filter(key => config.enabled.includes(key)).map(key => {
+      const row = make("div", undefined, "stepper");
+      const value = make("output", String(config.counts[key]));
+      const adjust = step => {
+        config.counts[key] = Math.max(0, Math.min(99, config.counts[key] + step));
+        value.textContent = config.counts[key];
+        down.disabled = config.counts[key] === 0;
+        up.disabled = config.counts[key] === 99;
+        refreshStartButtons();
       };
-      label.append(input);
-      return label;
+      const up = button("▲", () => adjust(1));
+      const down = button("▼", () => adjust(-1));
+      up.setAttribute("aria-label", t(key) + " +1");
+      down.setAttribute("aria-label", t(key) + " −1");
+      up.disabled = config.counts[key] === 99;
+      down.disabled = config.counts[key] === 0;
+      row.append(make("b", t(key)), down, value, up);
+      return row;
     }),
   );
 
+  $("stageChoices").replaceChildren(make("legend", t("stages")), ...sections.map(key => {
+    const label = make("label");
+    const box = make("input");
+    box.type = "checkbox";
+    box.checked = config.enabled.includes(key);
+    box.disabled = box.checked && config.enabled.length === 1;
+    box.onchange = () => {
+      config.enabled = box.checked ? [...config.enabled, key] : config.enabled.filter(s => s !== key);
+      setup();
+      $("stageChoices").querySelectorAll("input")[sections.indexOf(key)].focus();
+    };
+    label.append(box, document.createTextNode(t(key)));
+    return label;
+  }));
   $("answerModes").replaceChildren(
     ...[
       ["input", "⌨", "modeInput"],
@@ -456,8 +478,11 @@ function setup() {
     }),
   );
 
-  const available = hasAudio();
-  $("availability").textContent = available ? "" : t("noAudio");
+  refreshStartButtons();
+}
+function refreshStartButtons() {
+  const available = hasAudio() && (config.mode !== "free" || config.enabled.some(k => config.counts[k] > 0));
+  $("availability").textContent = available ? "" : t(hasAudio() ? "pool" : "noAudio");
   $("start").disabled = $("host").disabled = !available;
 }
 
@@ -510,6 +535,7 @@ function stopSound() {
   audioPlaying = false;
 }
 function resetMedia() {
+  clearCountdown();
   loadToken++;
   playSeq++;
   stopSound();
@@ -580,6 +606,8 @@ function broadcastLobby() {
     category: config.category,
     answerMode: config.answerMode,
     limit: config.players,
+    enabled: config.enabled,
+    counts: config.counts,
   };
   roomMetaInfo = payload;
   room.broadcast(payload);
@@ -600,6 +628,9 @@ function lobbyInfo() {
     ? config.answerMode
     : roomMetaInfo?.answerMode || config.answerMode;
   const limit = room.host ? config.players : roomMetaInfo?.limit || "";
+  const rules = room.host ? config : roomMetaInfo;
+  const stageSummary = (rules?.enabled || []).filter(k => activeMode !== "free" || rules.counts?.[k] > 0)
+    .map(k => t(k) + (activeMode === "free" ? " ×" + rules.counts[k] : "")).join(" · ");
 
   $("roomMeta").textContent =
     t(activeMode) +
@@ -611,7 +642,7 @@ function lobbyInfo() {
     t("players") +
     " " +
     connected.length +
-    (limit ? " / " + limit : "");
+    (limit ? " / " + limit : "") + (stageSummary ? " · " + stageSummary : "");
 
   const nameInput = $("lobbyName");
   nameInput.placeholder = t("namePlaceholder", (room.seat ?? 0) + 1);
@@ -868,6 +899,10 @@ function applyState(s) {
   }
 
   state = s;
+  if (s.phase === "listen" && prevPhase === "prepare" && countdownRound === s.number) {
+    countdownCue("GO!");
+    countdownTimer = setTimeout(clearCountdown, 500);
+  } else if (s.phase !== "prepare" && s.phase !== "listen") clearCountdown();
   if (screen !== "match") show("match");
   else updateBodyMode();
 
@@ -891,6 +926,7 @@ function applyState(s) {
 
   if (s.phase === "end") {
     if (prevPhase !== "end") {
+      resultActions($("resultActions"), state, computeRankedPlayers(), t);
       sfx.win();
       stopCelebration();
       stopFireworksFn = startFireworks($("fireworks"));
@@ -930,8 +966,10 @@ async function start() {
     },
     pools(config.category, Boolean(room)),
   );
+  game.state.matchId = Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16).padStart(8, "0")).join("");
   nextRound();
 }
+$("savedResults").onclick = () => openSavedResults(t);
 $("start").onclick = start;
 $("roomStart").onclick = start;
 
@@ -963,7 +1001,8 @@ async function dispatchClue() {
   if (room?.host) {
     while (clueAttempt < 25) {
       const ids = game.clue;
-      const { badIds, urls } = await resolveOnlinePreviewUrls(ids);
+      const { badIds, urls } = state.section === "middle"
+        ? { badIds: [], urls: [] } : await resolveOnlinePreviewUrls(ids);
       if (!state || state.number !== roundNum || state.phase !== "prepare")
         return;
       if (!badIds.length) {
@@ -1011,6 +1050,7 @@ async function retryClue(badIds = []) {
     render();
     return;
   }
+  clearCountdown();
   clueAttempt++;
   ready = new Set();
   heard = new Set();
@@ -1036,6 +1076,7 @@ async function prepare(packet) {
     !["prepare", "listen"].includes(state.phase)
   )
     return;
+  if (state.phase === "prepare") clearCountdown();
   const token = ++loadToken;
   media = packet;
   mediaFailed = false;
@@ -1057,7 +1098,9 @@ async function prepare(packet) {
         video: song?.video || "",
         localUrl,
         previewUrl: !localUrl && sharedUrl ? sharedUrl : "",
-        cue: chorusCues[id],
+        cue: state.section === "middle" ? state.cueSecond : chorusCues[id],
+        entrance: state.entrances?.[idx] || 0,
+        chorusOffset: state.chorusOffsets?.[idx] || 0,
       };
     });
     if (tracks.some((tr) => !tr.title)) throw Error("unavailable");
@@ -1100,16 +1143,34 @@ async function prepare(packet) {
   }
 }
 
+let countdownTimer;
+let countdownRound;
+function clearCountdown() {
+  clearTimeout(countdownTimer);
+  countdownRound = null;
+  $("countdown").hidden = true;
+}
+function countdownCue(word) {
+  const banner = $("countdown");
+  banner.hidden = false;
+  banner.replaceChildren(make("span", word));
+  sfx.countdown(word === "GO!");
+}
 function readySeat(id) {
   ready.add(id);
-  if ((!room || ready.size === config.players) && game.open()) {
+  if (state?.phase !== "prepare" || countdownRound === state.number || (room && ready.size !== config.players)) return;
+  countdownRound = state.number;
+  room?.broadcast({type: "countdown", n: state.number});
+  countdownCue("Ready!");
+  countdownTimer = setTimeout(() => {
+    if (!game?.open()) return;
     broadcast();
     if (room?.host) {
       scheduleRoomPlay(true);
     } else {
       play();
     }
-  }
+  }, 950);
 }
 function seatHeard(id) {
   blockedSeats.delete(id);
@@ -1291,6 +1352,10 @@ function receive(id, msg) {
     return;
   }
   if (msg.type === "state") applyState(msg.state);
+  if (msg.type === "countdown" && state?.phase === "prepare" && state.number === msg.n) {
+    countdownRound = msg.n;
+    countdownCue("Ready!");
+  }
   if (msg.type === "clue") prepare(msg);
   if (msg.type === "pauseSync" && msg.n === state?.number) {
     armed = false;
@@ -2340,7 +2405,7 @@ const invite = new URLSearchParams(location.search).get("room");
 const savedLobby = history.state?.quizLobby;
 if (savedLobby && Date.now() - savedLobby.saved < 30 * 60_000 &&
     /^[A-Z2-9]{6}$/.test(savedLobby.code)) {
-  Object.assign(config, savedLobby.config);
+  Object.assign(config, savedLobby.config, { counts: { ...config.counts, ...savedLobby.config?.counts } });
   lobbySession = savedLobby;
   show("lobby");
   retryPending = true;

@@ -1,6 +1,6 @@
 let ctx = null;
 
-function getCtx() {
+export function getCtx() {
   if (typeof window === "undefined") return null;
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
@@ -61,6 +61,10 @@ export const sfx = {
       dur: 0.032,
       gain: 0.055,
     });
+  },
+  countdown(go) {
+    const ac = getCtx();
+    if (ac) tone(ac, {freq: go ? 880 : 440, type: "sine", start: ac.currentTime, dur: go ? 0.2 : 0.12});
   },
   buzz() {
     haptic([18, 24, 18]);

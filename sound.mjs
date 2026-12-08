@@ -1,3 +1,5 @@
+import { getCtx } from "./fx.mjs";
+import { prepareChorusMix } from "./chorus.mjs";
 import { cleanSongTitle, normalize } from "./songs.mjs";
 
 const INTRO_TRIO_SECONDS = 30;
@@ -470,7 +472,10 @@ function createYouTubeSlot(index, onClipEnded) {
     const isMvVideo =
       !isTopicAudio && (MV_TITLE_RE.test(ytTitle) || duration > 375);
 
-    if (section === "trio") {
+    if (section === "middle") {
+      if (duration < 31) throw Error("short recording");
+      start = Math.min(cue, Math.max(30, duration - clipLen));
+    } else if (section === "trio") {
       start =
         Number.isFinite(cue) && cue >= 0 && cue + clipLen <= duration
           ? cue
@@ -626,7 +631,10 @@ function createAudioSlot(onClipEnded) {
 
   function applyResolvedDuration() {
     const clipLen = clipSecondsFor(slotSection);
-    if (slotSection === "trio") {
+    if (slotSection === "middle") {
+      if (audio.duration < 31) throw Error("short recording");
+      start = Math.min(slotCue, Math.max(30, audio.duration - clipLen));
+    } else if (slotSection === "trio") {
       start = slotIsPreview
         ? 0
         : Number.isFinite(slotCue) &&
@@ -807,6 +815,9 @@ function createAudioSlot(onClipEnded) {
             done();
           }
         });
+        if (section === "middle" && Math.abs(audio.currentTime - start) > 0.6) {
+          throw Error("recording does not support the requested start time");
+        }
       }
     } finally {
       if (current === generation) preparing = false;
@@ -937,6 +948,7 @@ export function createCluePlayer({ onEnded } = {}) {
   }
 
   function clear() {
+    activeSlots.forEach(slot => slot.pause());
     abortCtrl?.abort();
     abortCtrl = null;
     shield.stop();
@@ -962,36 +974,11 @@ export function createCluePlayer({ onEnded } = {}) {
     const { signal } = abortCtrl;
 
     if (section === "trio") {
-      const chosen = audioSlots.slice(0, tracks.length);
-      const results = await Promise.allSettled(
-        tracks.map(async (track, i) => {
-          if (track.localUrl) {
-            await chosen[i].prepare(
-              track.localUrl,
-              "trio",
-              track.cue,
-              false,
-              signal,
-            );
-            return;
-          }
-          const previewUrl =
-            track.previewUrl ||
-            (await getItunesMeta(track, signal))?.previewUrl;
-          if (!previewUrl) throw Error("no itunes preview");
-          await chosen[i].prepare(previewUrl, "trio", 0, true, signal);
-        }),
-      );
-      const failed = results
-        .map((r, i) => (r.status === "rejected" ? tracks[i]?.id : null))
-        .filter(Boolean);
-      if (failed.length) {
-        clear();
-        const err = Error("trio unavailable");
-        err.badIds = failed;
-        throw err;
-      }
-      activeSlots = chosen;
+      const ctx = getCtx();
+      if (!ctx) throw Error("audio unavailable");
+      const mix = await prepareChorusMix(ctx, tracks, getItunesMeta, signal, handleSlotEnded);
+      if (signal.aborted) throw Error("aborted");
+      activeSlots = [mix];
       return;
     }
 
@@ -1007,6 +994,13 @@ export function createCluePlayer({ onEnded } = {}) {
           signal,
         );
         activeSlots = [audioSlots[0]];
+        return;
+      }
+
+      if (section === "middle") {
+        if (!track.video) throw Error("full recording unavailable");
+        await ytSlot.prepare(track.video, section, track.cue, signal);
+        activeSlots = [ytSlot];
         return;
       }
 

@@ -9,6 +9,19 @@ export const languages = {
 };
 
 const rows = {
+  stages: "出題關卡（至少一項）|出题关卡（至少一项）|Stages (choose at least one)|出題種目（1つ以上）|출제 종목 (1개 이상)|เลือกอย่างน้อยหนึ่งด่าน|Pilih minimal satu babak",
+  middle: "中途搶答（第 30–60 秒起播）|中途抢答（第 30–60 秒起播）|Mid-song (start at 30–60 s)|途中ドン（30〜60秒から）|중간 퀴즈 (30~60초부터)|ทายกลางเพลง (เริ่มวินาทีที่ 30–60)|Tebak tengah lagu (mulai detik 30–60)",
+  resultImage: "儲存結果圖|保存结果图|Save result image|結果画像を保存|결과 이미지 저장|บันทึกภาพผลการเล่น|Simpan gambar hasil",
+  holdImage: "長按圖片即可儲存，亦可使用下載按鈕。|长按图片即可保存，也可使用下载按钮。|Touch and hold the image to save it, or download it below.|画像を長押しするか、下のボタンから保存できます。|이미지를 길게 누르거나 아래에서 다운로드하세요.|กดภาพค้างไว้เพื่อบันทึก หรือดาวน์โหลดด้านล่าง|Tekan lama gambar untuk menyimpan atau unduh di bawah.",
+  shareImage: "分享結果圖|分享结果图|Share result image|結果画像を共有|결과 이미지 공유|แชร์ภาพผลการเล่น|Bagikan gambar hasil",
+  shareFallback: "請先儲存圖片，再於發文時加入。|请先保存图片，再在发帖时添加。|Save the image, then attach it to your post.|画像を保存してから投稿に添付してください。|이미지를 저장한 뒤 게시물에 첨부하세요.|บันทึกภาพก่อนแล้วแนบภาพในโพสต์|Simpan gambar lalu lampirkan pada postingan.",
+  shareX: "分享到 X|分享到 X|Share on X|Xでシェア|X에 공유|แชร์ไปยัง X|Bagikan ke X",
+  saveCloud: "儲存至 Tool48 帳戶|保存到 Tool48 账户|Save to Tool48 account|Tool48に結果を保存|Tool48 계정에 저장|บันทึกไปยังบัญชี Tool48|Simpan ke akun Tool48",
+  saved: "已儲存|已保存|Saved|保存しました|저장됨|บันทึกแล้ว|Tersimpan",
+  savedResults: "已儲存的成績|已保存的成绩|Saved results|保存した成績|저장된 성적|ผลที่บันทึกไว้|Hasil tersimpan",
+  login: "登入 Tool48 後再試|登录 Tool48 后重试|Sign in to Tool48 and try again|Tool48にログインして再試行|Tool48 로그인 후 다시 시도|เข้าสู่ระบบ Tool48 แล้วลองอีกครั้ง|Masuk ke Tool48 lalu coba lagi",
+  emptyResults: "暫無成績|暂无成绩|No saved results yet|保存した成績はまだありません|저장된 성적이 없습니다|ยังไม่มีผลที่บันทึก|Belum ada hasil",
+  cloudFail: "未能連接帳戶，請重試。|无法连接账户，请重试。|Could not access your results. Try again.|成績にアクセスできません。もう一度お試しください。|성적에 접근할 수 없습니다. 다시 시도하세요.|เข้าถึงผลไม่ได้ โปรดลองอีกครั้ง|Tidak dapat mengakses hasil. Coba lagi.",
   trio: "聖德太子搶答|圣德太子抢答|Three-song chorus quiz|聖徳太子ドン|세 곡 후렴 퀴즈|ทายสามเพลง|Kuis tiga lagu",
   previewApple:
     "在 Apple Music 試聽|在 Apple Music 试听|Preview on Apple Music|Apple Musicで試聴|Apple Music 미리 듣기|ฟังตัวอย่างบน Apple Music|Pratinjau di Apple Music",
@@ -19,7 +32,7 @@ const rows = {
   outro:
     "尾奏搶答|尾奏抢答|Outro quiz|アウトロドン|아웃트로 퀴즈|ทายเอาต์โทร|Tebak outro",
   countHint:
-    "每關可選 0–99 題，填 0 即略過該關。|每关可选 0–99 题，填 0 即跳过该关。|Choose 0–99 questions per stage. Enter 0 to skip a stage.|各種目0〜99問。0問にするとその種目をスキップします。|종목마다 0~99문제를 선택하세요. 0이면 해당 종목을 건너뜁니다.|เลือก 0–99 ข้อต่อด่าน ใส่ 0 เพื่อข้ามด่านนั้น|Pilih 0–99 soal per babak. Isi 0 untuk melewati babak.",
+    "使用 ▲／▼ 設定每關 0–99 題，0 題會略過該關。|使用 ▲／▼ 设置每关 0–99 题，0 题会跳过该关。|Tap ▲ or ▼ to set 0–99 rounds per stage. Zero skips that stage.|▲／▼で各種目を0〜99問に設定できます。0問の種目はスキップします。|▲／▼로 종목마다 0~99문제를 설정하세요. 0이면 건너뜁니다.|แตะ ▲ หรือ ▼ เพื่อเลือก 0–99 ข้อต่อด่าน เลือก 0 เพื่อข้ามด่าน|Ketuk ▲ atau ▼ untuk memilih 0–99 soal per babak. Angka 0 melewati babak.",
   yield:
     "交回答題權|交回答题权|Release buzzer|解答権を譲る|답변권 넘기기|สละสิทธิ์ตอบ|Lepas giliran",
   giveUp:
@@ -80,8 +93,7 @@ const rows = {
   host: "建立房間|创建房间|Create room|部屋を作る|방 만들기|สร้างห้อง|Buat ruang",
   join: "加入房間|加入房间|Join room|部屋に入る|참가하기|เข้าห้อง|Gabung ruang",
   rules: "玩法|玩法|How to play|遊び方|게임 방법|วิธีเล่น|Cara bermain",
-  ruleText:
-    "前奏及聖德太子每題播放 30 秒，尾奏播放最後 15 秒。可選搜尋輸入或 4 項選擇題。每首答對 +1、答錯 −1；聖德太子可選答 1–3 首，未答完可由其他玩家繼續搶答補答。多人模式下須全體存活玩家按下略過才會跳題。|前奏及圣德太子每题播放 30 秒，尾奏播放最后 15 秒。可选搜索输入或 4 项选择题。每首答对 +1、答错 −1；圣德太子可选答 1–3 首，未答完可由其他玩家继续抢答补答。多人模式下须全体存活玩家按下跳过才会跳题。|Intro & Trio play 30s; Outro plays the last 15s. Choose text search or 4-choice mode. +1 per right song, −1 per miss. In Trio quiz you may submit 1–3 songs and others can steal remaining ones. All active players must agree to skip.|イントロ・聖徳太子は30秒、アウトロは最後15秒を再生。検索入力または4択を選択可能。正解＋1、不正解−1。聖徳太子ドンは1〜3曲を選んで回答でき、残りは他の人が補答できます。全員がパスを押すとスキップします。|인트로·세 곡 퀴즈는 30초, 아웃트로는 마지막 15초 재생. 검색 입력 또는 4지선다 선택 가능. 정답 +1, 오답 −1. 세 곡 퀴즈는 1~3곡 선택 가능하며 남은 곡은 다른 사람이 이어서 답할 수 있습니다.|อินโทรและทายสามเพลงเล่น 30 วินาที เอาต์โทรเล่น 15 วินาทีสุดท้าย เลือกพิมพ์ค้นหาหรือปรนัย 4 ตัวเลือกได้ ตอบถูก +1 ผิด −1 โหมดสามเพลงเลือกตอบได้ 1–3 เพลง|Intro & Trio diputar 30 detik; Outro 15 detik terakhir. Pilih mode ketik atau 4 pilihan. Benar +1, salah −1. Di kuis tiga lagu Anda bisa menjawab 1–3 lagu dan sisanya bisa direbut pemain lain.",
+  ruleText: "先搶答再作答。單曲答對 +1，答錯 −1。三曲同播每次答中 2 首 +1、3 首 +2，其餘 0 分。極限死鬥答錯仍失去一顆心。|先抢答再作答。单曲答对 +1，答错 −1。三曲同播每次答对 2 首 +1、3 首 +2，其余 0 分。极限死斗答错仍失去一颗心。|Buzz first. Single song: +1 right, −1 wrong. Trio: 2 correct in one turn earn +1, 3 earn +2, otherwise 0. A wrong answer still costs a heart in Survival.|早押しで解答。単曲は正解＋1点、誤答−1点。聖徳太子ドンは一度に2曲正解で＋1点、3曲で＋2点、それ以外は0点。サバイバルでは誤答でハートを1つ失います。|먼저 버저를 누르세요. 한 곡은 정답 +1, 오답 −1. 세 곡 퀴즈는 한 번에 2곡 정답 +1, 3곡 +2, 나머지는 0점입니다. 서바이벌에서는 오답 시 하트가 줄어듭니다.|กดตอบก่อน เพลงเดี่ยวถูก +1 ผิด −1 ด่านสามเพลงตอบถูกในครั้งเดียว 2 เพลง +1 หรือ 3 เพลง +2 นอกนั้น 0 โหมดเอาตัวรอดตอบผิดเสียหัวใจ|Tekan bel dulu. Lagu tunggal: benar +1, salah −1. Dalam satu giliran trio: 2 benar +1, 3 benar +2, lainnya 0. Jawaban salah tetap mengurangi nyawa di mode Bertahan hidup.",
   voiceNotice:
     "遊戲內語音辨識由瀏覽器處理（iPhone 請使用 Safari 並開啟「設定 > 一般 > 鍵盤 > 啟用聽寫」）。|游戏内语音识别由浏览器处理（iPhone 请使用 Safari 并开启“设置 > 通用 > 键盘 > 启用听写”）。|Speech recognition uses your browser (on iPhone, use Safari with Dictation enabled in Settings).|音声認識はブラウザーの機能を使用します（iPhoneはSafariで「音声入力」をオンにしてください）。|음성 인식은 브라우저 기능을 사용합니다 (iPhone은 Safari에서 받아쓰기를 켜주세요).|ระบบรู้จำเสียงทำงานผ่านเบราว์เซอร์ (iPhone โปรดใช้ Safari และเปิดการป้อนตามคำบอก)|Pengenalan suara memakai fitur peramban (di iPhone, gunakan Safari dan aktifkan Dikte).",
   room: "線上對戰|线上对战|Online room|オンライン対戦|온라인 대전|ห้องออนไลน์|Ruang daring",
@@ -115,8 +127,7 @@ const rows = {
   skipVoted:
     "已按略過|已按跳过|Voted skip|パス同意済|건너뛰기 동의|โหวตข้ามแล้ว|Setuju lewati",
   answer: "作答中|作答中|Answering|解答中|답변 중|กำลังตอบ|Menjawab",
-  trioHint:
-    "可選答 1–{n} 首歌（每首答對 +1、答錯 −1，未答完可由他人補答）|可选答 1–{n} 首歌（每首答对 +1、答错 −1，未答完可由他人补答）|Select 1–{n} songs (+1 right, −1 wrong; others can answer remaining)|1〜{n}曲まで選択可（正解＋1・不正解−1、残りは他の人が回答可）|1~{n}곡 선택 가능 (정답 +1, 오답 −1, 남은 곡은 다른 사람이 답변 가능)|เลือกตอบได้ 1–{n} เพลง (ถูก +1 ผิด −1 ที่เหลือคนอื่นตอบต่อได้)|Pilih 1–{n} lagu (benar +1, salah −1; sisanya bisa dijawab pemain lain)",
+  trioHint: "選答 1–{n} 首。答中 2 首 +1 分，3 首 +2 分；答錯不扣分。|可答 1–{n} 首。答对 2 首 +1 分，3 首 +2 分；答错不扣分。|Pick 1–{n}. Two correct: +1, three: +2. No point penalty.|1〜{n}曲を選択。2曲正解で＋1点、3曲で＋2点。誤答の減点なし。|1~{n}곡 선택. 2곡 정답 +1점, 3곡 +2점. 오답 감점 없음.|เลือก 1–{n} เพลง ถูก 2 เพลง +1 แต้ม ถูก 3 เพลง +2 ตอบผิดไม่หักแต้ม|Pilih 1–{n} lagu. Dua benar +1, tiga benar +2. Salah tidak mengurangi poin.",
   solvedLabel:
     "已答中：|已答中：|Solved:|正解済み：|맞힌 곡:|ตอบถูกแล้ว:|Terjawab:",
   search:
@@ -164,8 +175,11 @@ const rows = {
 
 export function locale(value = "") {
   const code = String(value).toLowerCase();
-  if (code.startsWith("zh"))
-    return /hans|cn|sg/.test(code) ? "zh-Hans" : "zh-HK";
+  if (code.split("-")[0] === "zh") {
+    const parts = code.split("-");
+    if (parts.includes("hant")) return "zh-HK";
+    return parts.some(part => ["hans", "cn", "sg"].includes(part)) ? "zh-Hans" : "zh-HK";
+  }
   return Object.keys(languages).find((k) => code.split("-")[0] === k);
 }
 

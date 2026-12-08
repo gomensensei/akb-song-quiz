@@ -25,6 +25,7 @@
         <select id="lang" aria-label="Language"></select
       ></label>
     </header>
+    <div id="countdown" hidden role="status"></div>
     <main>
       <section id="setup">
         <div class="poster">
@@ -50,6 +51,7 @@
             <h2 data-t="answerModeLabel"></h2>
           </div>
           <div id="answerModes" class="answer-modes"></div>
+          <fieldset id="stageChoices"><legend data-t="stages"></legend></fieldset>
 
           <div class="block-head">
             <h2 data-t="category"></h2>
@@ -72,6 +74,7 @@
             <button id="host" data-t="host"></button
             ><button id="join" data-t="join"></button>
           </div>
+          <button id="savedResults" data-t="savedResults" type="button"></button>
           <details>
             <summary data-t="rules"></summary>
             <p data-t="ruleText"></p>
@@ -188,6 +191,7 @@
         </div>
 
         <div id="result"></div>
+        <div id="resultActions" hidden></div>
       </section>
 
       <p id="notice" role="status" aria-live="polite"></p>

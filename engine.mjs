@@ -1,4 +1,4 @@
-export const sections = ["intro", "outro", "trio"];
+export const sections = ["intro", "outro", "trio", "middle"];
 
 function cleanName(raw, index) {
   const trimmed = String(raw ?? "").trim().slice(0, 16);
@@ -10,6 +10,7 @@ export function createGame(
     mode,
     category = "all",
     answerMode = "input",
+    enabled = sections.slice(0, 3),
     counts,
     players,
     names = [],
@@ -22,6 +23,7 @@ export function createGame(
     throw Error("players");
   const size = { classic: 5, challenge: 10, survival: 3 }[mode];
   const plan = sections.flatMap((key) => {
+    if (!enabled.includes(key)) return [];
     const n = size ?? counts?.[key];
     if (!Number.isInteger(n) || n < 0 || n > 99) throw Error("count");
     if (n && new Set(pools[key] || []).size < (key === "trio" ? 3 : 1))
@@ -36,6 +38,7 @@ export function createGame(
       ...(pools.intro || []),
       ...(pools.outro || []),
       ...(pools.trio || []),
+      ...(pools.middle || []),
     ]),
   ];
 
@@ -45,6 +48,7 @@ export function createGame(
     mode,
     category,
     answerMode: answerMode === "choice" ? "choice" : "input",
+    enabled: [...new Set(plan)],
     total: plan.length,
     number: 0,
     players: Array.from({ length: players }, (_, i) => ({
@@ -185,6 +189,10 @@ export function createGame(
       buildChoicesForAnswer();
       Object.assign(s, {
         section: key,
+        cueSecond: key === "middle" ? 30 + Math.floor(rand() * 31) : null,
+        // The host chooses the entrances once; replays use the same mix.
+        entrances: key === "trio" ? [0, rand() * 5, rand() * 5] : [],
+        chorusOffsets: key === "trio" ? answer.map(() => rand() * 5) : [],
         number: s.number + 1,
         phase: "prepare",
         owner: null,
@@ -259,11 +267,10 @@ export function createGame(
             s.solved.push({ id, player });
           } else {
             misses++;
-            if (!s.wrongChoices.includes(id)) s.wrongChoices.push(id);
           }
         }
 
-        const delta = hits - misses;
+        const delta = Math.max(0, hits - 1);
         p.points += delta;
         if (misses > 0 && mode === "survival") p.lives--;
         s.last = {
