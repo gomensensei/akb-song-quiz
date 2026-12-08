@@ -112,7 +112,8 @@ function openImage(data, t) {
   const link = document.createElement("a");
   link.href = image.src;
   link.download = "AKB-song-quiz.png";
-  link.textContent = t("resultImage");
+  link.className = "result-download";
+  link.textContent = t("downloadPng");
   dialog.append(hint, image, link);
   if (navigator.canShare && navigator.share) {
     canvas.toBlob(blob => {

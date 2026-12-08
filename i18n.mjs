@@ -11,6 +11,7 @@ export const languages = {
 const rows = {
   stages: "出題關卡（至少一項）|出题关卡（至少一项）|Stages (choose at least one)|出題種目（1つ以上）|출제 종목 (1개 이상)|เลือกอย่างน้อยหนึ่งด่าน|Pilih minimal satu babak",
   middle: "中途搶答（第 30–60 秒起播）|中途抢答（第 30–60 秒起播）|Mid-song (start at 30–60 s)|途中ドン（30〜60秒から）|중간 퀴즈 (30~60초부터)|ทายกลางเพลง (เริ่มวินาทีที่ 30–60)|Tebak tengah lagu (mulai detik 30–60)",
+  downloadPng: "下載 PNG|下载 PNG|Download PNG|PNGをダウンロード|PNG 다운로드|ดาวน์โหลด PNG|Unduh PNG",
   resultImage: "儲存結果圖|保存结果图|Save result image|結果画像を保存|결과 이미지 저장|บันทึกภาพผลการเล่น|Simpan gambar hasil",
   holdImage: "長按圖片即可儲存，亦可使用下載按鈕。|长按图片即可保存，也可使用下载按钮。|Touch and hold the image to save it, or download it below.|画像を長押しするか、下のボタンから保存できます。|이미지를 길게 누르거나 아래에서 다운로드하세요.|กดภาพค้างไว้เพื่อบันทึก หรือดาวน์โหลดด้านล่าง|Tekan lama gambar untuk menyimpan atau unduh di bawah.",
   shareImage: "分享結果圖|分享结果图|Share result image|結果画像を共有|결과 이미지 공유|แชร์ภาพผลการเล่น|Bagikan gambar hasil",

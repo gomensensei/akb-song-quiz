@@ -519,6 +519,7 @@ footer,
 .result-sheet { width: min(92vw, 480px); max-height: 88dvh; overflow: auto; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper); color: var(--ink); }
 .result-sheet::backdrop { background: #11152cbb; }
 .result-sheet img { width: 100%; display: block; margin-bottom: 1em; user-select: auto; -webkit-touch-callout: default; }
+.result-sheet .result-download { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 48px; width: 100%; padding: .65rem 1rem; border: 2px solid var(--ink); border-radius: .6rem; background: var(--ink); color: white; font-weight: 750; text-decoration: none; }
 .result-sheet button { margin: .2rem; }
 details {
   margin-top: 16px;
